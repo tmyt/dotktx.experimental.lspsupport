@@ -10,6 +10,7 @@
     <NuspecBasePath>$(MSBuildProjectDirectory)/packaging</NuspecBasePath>
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
     <UseAppHost>false</UseAppHost>
+    <RollForward>Major</RollForward>
   </PropertyGroup>
 
   <!-- .NET SDK 11 also reads nuspec tokens while calculating package output paths. -->

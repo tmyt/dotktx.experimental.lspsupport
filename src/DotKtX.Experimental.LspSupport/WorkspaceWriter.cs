@@ -28,8 +28,7 @@ internal static class WorkspaceWriter
         if (File.Exists(workspacePath) && !previousWorkspace)
             throw new InvalidOperationException($"refusing to overwrite existing non-DotKt workspace model '{workspacePath}'");
 
-        var libraries = klibs.Distinct(PathComparer).Order(StringComparer.Ordinal).ToArray();
-        foreach (var path in libraries)
+        foreach (var path in klibs)
         {
             if (!File.Exists(path) && !File.Exists(Path.Combine(path, "default", "manifest")))
                 throw new FileNotFoundException($"KLIB does not exist: {path}", path);
@@ -37,7 +36,7 @@ internal static class WorkspaceWriter
 
         var compatibilityPath = Path.Combine(outputDirectory, CompatibilityRoot);
         var compilerPlugins = plugins.Distinct(PathComparer);
-        var workspace = BuildWorkspace(projectName, compatibilityPath, sources, libraries, compilerPlugins);
+        var workspace = BuildWorkspace(projectName, compatibilityPath, sources, klibs, compilerPlugins);
 
         // The common analyzer still looks up this marker when checking some Kotlin built-in supertypes.
         WriteText(Path.Combine(compatibilityPath, "java", "io", "Serializable.kt"),

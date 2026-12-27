@@ -2,14 +2,14 @@
 
 Experimental [JetBrains Kotlin LSP](https://github.com/Kotlin/kotlin-lsp) support
 for editing [DotKt](https://github.com/tmyt/dotkt) projects. The package adds an
-MSBuild target that writes `workspace.json` with DotKt's CLR standard library
-and the reference KLIBs published by `DotKtResolveKlibReferences`. The Kotlin
+MSBuild target that writes `workspace.json` from the ordered KLIB classpath
+published by `DotKtResolveFrontendClasspath` for the active target. The Kotlin
 language server reads those KLIBs directly for completion, diagnostics, hover
 and go-to-definition.
 
 ## Usage
 
-Use DotKt SDK and Toolchain `0.9.43` and Kotlin LSP `271.2085.0` or newer.
+Use DotKt SDK and Toolchain `0.9.44-rc1` and Kotlin LSP `271.2085.0` or newer.
 Kotlin by JetBrains for VS Code bundles that server starting with extension
 `0.0.86`. [Kotlin LSP release notes](https://github.com/Kotlin/kotlin-lsp/releases/tag/kotlin-lsp/v271.2085.0)
 
@@ -19,7 +19,7 @@ Add the package as a private build dependency.
 <ItemGroup>
   <PackageReference
     Include="DotKtX.Experimental.LspSupport"
-    Version="[0.9.26]"
+    Version="[0.9.27-rc1]"
     PrivateAssets="all"
     IncludeAssets="build" />
 </ItemGroup>
@@ -71,9 +71,9 @@ workspace and compatibility source.
 
 ## Development
 
-The generator is a .NET 10 command-line tool. The Kotlin fixtures in
-`tests/Smoke` and `tests/ReceiverFixture` build with the DotKt SDK pinned in
-`global.json`. Building the fixtures requires a JDK for the DotKt compiler.
+The generator targets `net8.0` and runs on newer .NET runtimes. The Kotlin
+fixtures build with the DotKt SDK pinned in `global.json`. Building the fixtures
+requires the .NET 10 runtime and Java 21 or later for the DotKt compiler.
 Verification also uses Node.js and `unzip`.
 
 ```bash

@@ -33,9 +33,9 @@ nupkg="$package_out/DotKtX.Experimental.LspSupport.$package_version.nupkg"
 entries="$(unzip -Z1 "$nupkg")"
 for entry in LICENSE.txt NOTICE.txt build/dotkt-version.txt \
   build/DotKtX.Experimental.LspSupport.targets \
-  tools/net10.0/any/DotKtX.Experimental.LspSupport.dll \
-  tools/net10.0/any/DotKtX.Experimental.LspSupport.deps.json \
-  tools/net10.0/any/DotKtX.Experimental.LspSupport.runtimeconfig.json; do
+  tools/net8.0/any/DotKtX.Experimental.LspSupport.dll \
+  tools/net8.0/any/DotKtX.Experimental.LspSupport.deps.json \
+  tools/net8.0/any/DotKtX.Experimental.LspSupport.runtimeconfig.json; do
   grep -Fxq "$entry" <<<"$entries"
 done
 if grep -Eq '\.jar$|Google\.Protobuf\.dll$' <<<"$entries"; then
@@ -62,12 +62,14 @@ if [[ "$intermediate" != /* ]]; then intermediate="$smoke_dir/$intermediate"; fi
 dotnet "$smoke_out" >"$verification_dir/Smoke.actual.txt"
 diff -u "$smoke_dir/expected.txt" "$verification_dir/Smoke.actual.txt"
 
-node - "$workspace" "$intermediate/dotkt-lsp-klibs.rsp" "$shim" <<'JS'
+run_logged "$verification_dir/Smoke.classpath.json" dotnet msbuild "$smoke" -nologo -p:Configuration=Release "$@" \
+  -getTargetResult:DotKtResolveFrontendClasspath
+node - "$workspace" "$intermediate/dotkt-lsp-klibs.rsp" "$shim" "$verification_dir/Smoke.classpath.json" <<'JS'
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
 
-const [workspaceFile, klibList, shim] = process.argv.slice(2)
+const [workspaceFile, klibList, shim, classpathFile] = process.argv.slice(2)
 const model = JSON.parse(fs.readFileSync(workspaceFile, "utf8"))
 const [module] = model.modules
 const [library] = model.libraries
@@ -79,7 +81,13 @@ assert.deepEqual(module.dependencies, [
     { type: "library", name: library.name, scope: "compile" },
 ])
 const roots = library.roots.map(root => root.path)
-assert.deepEqual(roots, [...new Set(fs.readFileSync(klibList, "utf8").trim().split(/\r?\n/))].sort())
+const { Items } = JSON.parse(fs.readFileSync(classpathFile, "utf8")).TargetResults.DotKtResolveFrontendClasspath
+assert.equal(Items[0].Kind, "Stdlib")
+assert(Items.slice(1).every(item => item.Kind === "Reference"))
+assert(Items.every(item => item.TargetFramework === Items[0].TargetFramework &&
+    item.RuntimeIdentifier === Items[0].RuntimeIdentifier))
+assert.deepEqual(roots, Items.map(item => item.Identity))
+assert.deepEqual(roots, fs.readFileSync(klibList, "utf8").trim().split(/\r?\n/))
 for (const name of ["kotlin-stdlib-clr-frontend.klib", "System.Runtime.klib", "DotKtX.LspSupport.ReceiverFixture.klib"]) {
     assert(roots.some(root => path.basename(root) === name), name)
 }
