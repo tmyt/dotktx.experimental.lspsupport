@@ -7,7 +7,7 @@
     <license type="expression">Apache-2.0</license>
     <readme>README.md</readme>
     <projectUrl>https://github.com/tmyt/dotktx.experimental.lspsupport</projectUrl>
-    <repository type="git" url="https://github.com/tmyt/dotktx.experimental.lspsupport.git" />
+    <repository type="$repositoryType$" url="$repositoryUrl$" commit="$repositoryCommit$" />
     <description>Experimental JetBrains Kotlin LSP workspace generation for DotKt projects. Registers the CLR reference KLIBs and the DotKt standard library directly with Kotlin LSP 271.2085.0 and later. Targets DotKt $dotKtVersion$.</description>
     <tags>dotkt kotlin clr lsp vscode experimental</tags>
   </metadata>

@@ -8,6 +8,8 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NuspecFile>packaging/DotKtX.Experimental.LspSupport.nuspec</NuspecFile>
     <NuspecBasePath>$(MSBuildProjectDirectory)/packaging</NuspecBasePath>
+    <RepositoryUrl Condition="'$(RepositoryUrl)' == ''">https://github.com/tmyt/dotktx.experimental.lspsupport.git</RepositoryUrl>
+    <RepositoryType Condition="'$(RepositoryType)' == ''">git</RepositoryType>
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
     <UseAppHost>false</UseAppHost>
     <RollForward>Major</RollForward>
@@ -16,7 +18,7 @@
   <!-- .NET SDK 11 also reads nuspec tokens while calculating package output paths. -->
   <Target Name="SetLspNuspecProperties" BeforeTargets="_GetOutputItemsFromPack;GenerateNuspec">
     <PropertyGroup>
-      <NuspecProperties>version=$(PackageVersion);toolOutput=$(TargetDir);dotKtVersion=$(DotKtVersion);versionFile=$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'dotkt-version.txt'))</NuspecProperties>
+      <NuspecProperties>version=$(PackageVersion);toolOutput=$(TargetDir);dotKtVersion=$(DotKtVersion);versionFile=$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'dotkt-version.txt'));repositoryType=$(RepositoryType);repositoryUrl=$(RepositoryUrl);repositoryCommit=$(RepositoryCommit)</NuspecProperties>
     </PropertyGroup>
     <WriteLinesToFile File="$(IntermediateOutputPath)dotkt-version.txt" Lines="$(DotKtVersion)" Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>

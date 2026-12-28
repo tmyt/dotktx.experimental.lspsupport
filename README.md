@@ -9,17 +9,17 @@ and go-to-definition.
 
 ## Usage
 
-Use DotKt SDK and Toolchain `0.9.44-rc2` and Kotlin LSP `271.2085.0` or newer.
+Use DotKt SDK and Toolchain `0.9.44` and Kotlin LSP `271.2085.0` or newer.
 Kotlin by JetBrains for VS Code bundles that server starting with extension
 `0.0.86`. [Kotlin LSP release notes](https://github.com/Kotlin/kotlin-lsp/releases/tag/kotlin-lsp/v271.2085.0)
 
-Add the package as a private build dependency.
+Add the package from NuGet.org as a private build dependency.
 
 ```xml
 <ItemGroup>
   <PackageReference
     Include="DotKtX.Experimental.LspSupport"
-    Version="[0.9.27-rc2]"
+    Version="[0.9.27]"
     PrivateAssets="all"
     IncludeAssets="build" />
 </ItemGroup>
@@ -84,11 +84,11 @@ node tests/Smoke/verify-lsp.mjs
 ```
 
 `pack.sh` creates the NuGet package under `artifacts/packages/`. `verify.sh`
-builds through the package reference, checks the generated model against the
+uses that local feed for the Smoke project’s LspSupport package only, and
+NuGet.org for other dependencies. It checks the generated model against the
 resolved KLIB list, runs the Smoke program, and verifies migration,
 incremental generation and cleanup. Logs are written to
-`artifacts/verification/`. Extra MSBuild properties can be passed to the shell
-scripts, for example `-p:RestoreAdditionalProjectSources=/path/to/local/feed`.
+`artifacts/verification/`.
 
 The Node verifier starts the installed Kotlin language server and exercises
 CLR completion, definition and decompilation, type inference and diagnostics.
