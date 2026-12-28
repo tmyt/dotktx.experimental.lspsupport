@@ -84,11 +84,11 @@ node tests/Smoke/verify-lsp.mjs
 ```
 
 `pack.sh` creates the NuGet package under `artifacts/packages/`. `verify.sh`
-builds through the package reference, checks the generated model against the
+uses that local feed for the Smoke project’s LspSupport package only, and
+NuGet.org for other dependencies. It checks the generated model against the
 resolved KLIB list, runs the Smoke program, and verifies migration,
 incremental generation and cleanup. Logs are written to
-`artifacts/verification/`. Extra MSBuild properties can be passed to the shell
-scripts, for example `-p:RestoreAdditionalProjectSources=/path/to/local/feed`.
+`artifacts/verification/`.
 
 The Node verifier starts the installed Kotlin language server and exercises
 CLR completion, definition and decompilation, type inference and diagnostics.

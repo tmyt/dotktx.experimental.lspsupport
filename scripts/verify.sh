@@ -52,10 +52,12 @@ node -e '
 rm -rf "$package_cache/dotktx.experimental.lspsupport/$package_version"
 smoke_dir="$repo_dir/tests/Smoke"
 smoke="$smoke_dir/Smoke.ktproj"
+# Use this config for every Smoke restore, including its project reference.
+smoke_restore="-p:RestoreConfigFile=$smoke_dir/NuGet.config"
 model="$smoke_dir/.dotkt/lsp"
 workspace="$smoke_dir/workspace.json"
 shim="$model/compatibility/java/io/Serializable.kt"
-run_logged "$verification_dir/Smoke.build.log" dotnet build "$smoke" -c Release --force "$@"
+run_logged "$verification_dir/Smoke.build.log" dotnet build "$smoke" -c Release --force "$@" "$smoke_restore"
 smoke_out="$(dotnet msbuild "$smoke" -nologo -p:Configuration=Release "$@" -getProperty:TargetPath)"
 intermediate="$(dotnet msbuild "$smoke" -nologo -p:Configuration=Release "$@" -getProperty:IntermediateOutputPath)"
 if [[ "$intermediate" != /* ]]; then intermediate="$smoke_dir/$intermediate"; fi
@@ -116,12 +118,12 @@ mtime() {
 }
 stamp_time="$(mtime "$model/.stamp")"
 workspace_time="$(mtime "$workspace")"
-run_logged "$verification_dir/Smoke.incremental.log" dotnet build "$smoke" -c Release "$@"
+run_logged "$verification_dir/Smoke.incremental.log" dotnet build "$smoke" -c Release "$@" "$smoke_restore"
 test "$(mtime "$model/.stamp")" = "$stamp_time"
 test "$(mtime "$workspace")" = "$workspace_time"
 
 rm "$shim"
-run_logged "$verification_dir/Smoke.repair.log" dotnet build "$smoke" -c Release "$@"
+run_logged "$verification_dir/Smoke.repair.log" dotnet build "$smoke" -c Release "$@" "$smoke_restore"
 test -f "$shim"
 test "$(mtime "$workspace")" = "$workspace_time"
 if grep -Fq 'Serializable.kt' "$intermediate/dotkt-kotc.rsp" "$intermediate/dotkt-lsp-sources.rsp"; then
@@ -192,7 +194,7 @@ test ! -e "$model/.stamp"
 test ! -e "$intermediate/dotkt-lsp-klibs.rsp"
 test ! -e "$intermediate/dotkt-lsp-sources.rsp"
 test ! -e "$intermediate/dotkt-lsp-plugins.rsp"
-run_logged "$verification_dir/Smoke.rebuild.log" dotnet build "$smoke" -c Release "$@"
+run_logged "$verification_dir/Smoke.rebuild.log" dotnet build "$smoke" -c Release "$@" "$smoke_restore"
 test -f "$workspace"
 test -f "$shim"
 
