@@ -2,8 +2,8 @@
   <PropertyGroup>
     <!-- LspSupport has its own release sequence, independent of the compiler below. -->
     <VersionPrefix>0.9.27</VersionPrefix>
-    <VersionSuffix>rc1</VersionSuffix>
-    <DotKtVersion>0.9.44-rc1</DotKtVersion>
+    <VersionSuffix>rc2</VersionSuffix>
+    <DotKtVersion>0.9.44-rc2</DotKtVersion>
     <TargetFramework>net8.0</TargetFramework>
     <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
