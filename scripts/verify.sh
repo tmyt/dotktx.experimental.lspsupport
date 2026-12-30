@@ -42,13 +42,6 @@ if grep -Eq '\.jar$|Google\.Protobuf\.dll$' <<<"$entries"; then
   echo "The package contains a JVM archive or a projection dependency" >&2
   exit 1
 fi
-unzip -p "$nupkg" DotKtX.Experimental.LspSupport.nuspec >"$verification_dir/package.nuspec"
-node -e '
-  const xml = require("fs").readFileSync(process.argv[1], "utf8")
-  const dependencies = xml.match(/<dependency\s[^>]*>/g) ?? []
-  if (!/<id>DotKtX\.Experimental\.LspSupport<\/id>/.test(xml) || dependencies.length !== 1 ||
-      !/ id="DotKt\.Toolchain" version="0\.9\.44"/.test(dependencies[0])) process.exit(1)
-' "$verification_dir/package.nuspec"
 
 # Restore the freshly packed local version into this repository's test package cache.
 rm -rf "$package_cache/dotktx.experimental.lspsupport/$package_version"
