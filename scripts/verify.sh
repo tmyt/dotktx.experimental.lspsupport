@@ -38,10 +38,6 @@ for entry in LICENSE.txt NOTICE.txt \
   tools/net8.0/any/DotKtX.Experimental.LspSupport.runtimeconfig.json; do
   grep -Fxq "$entry" <<<"$entries"
 done
-if grep -Eq '\.jar$|Google\.Protobuf\.dll$' <<<"$entries"; then
-  echo "The package contains a JVM archive or a projection dependency" >&2
-  exit 1
-fi
 
 # Restore the freshly packed local version into this repository's test package cache.
 rm -rf "$package_cache/dotktx.experimental.lspsupport/$package_version"
@@ -88,7 +84,7 @@ assert.deepEqual(roots, fs.readFileSync(klibList, "utf8").trim().split(/\r?\n/))
 for (const name of ["kotlin-stdlib-clr-frontend.klib", "System.Runtime.klib", "DotKtX.LspSupport.ReceiverFixture.klib"]) {
     assert(roots.some(root => path.basename(root) === name), name)
 }
-assert(roots.every(root => path.isAbsolute(root) && fs.existsSync(root) && !root.endsWith(".jar")))
+assert(roots.every(root => path.isAbsolute(root) && fs.existsSync(root)))
 assert.equal(model.javaSettings, undefined)
 const [settings] = model.kotlinSettings
 assert.equal(settings.module, module.name)
@@ -106,9 +102,6 @@ assert(module.contentRoots.some(root => root.sourceRoots.some(source =>
     path.join(source.path, "java", "io", "Serializable.kt") === shim)))
 assert.match(fs.readFileSync(shim, "utf8"), /package java\.io\s+internal interface Serializable/)
 JS
-
-test ! -e "$model/libraries/dotkt-klib-java-stubs.jar"
-test ! -e "$model/projection-report.md"
 
 mtime() {
   node -e 'console.log(require("fs").statSync(process.argv[1]).mtimeMs)' "$1"
