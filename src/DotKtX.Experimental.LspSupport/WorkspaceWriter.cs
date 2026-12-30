@@ -123,8 +123,9 @@ internal static class WorkspaceWriter
         var compilerArguments = new JsonObject {
             ["autoAdvanceLanguageVersion"] = false,
             ["autoAdvanceApiVersion"] = false,
-            ["apiVersion"] = "2.4",
-            ["languageVersion"] = "2.4",
+            // Kotlin version used by DotKt 0.9.44.
+            ["apiVersion"] = "2.5",
+            ["languageVersion"] = "2.5",
             ["companionBlocks"] = true,
             ["companionBlocksAndExtensions"] = true,
             ["pluginClasspaths"] = ToJsonPaths(compilerPlugins),
