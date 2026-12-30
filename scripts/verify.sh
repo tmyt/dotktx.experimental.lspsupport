@@ -31,7 +31,7 @@ tool="$tool_out/DotKtX.Experimental.LspSupport.dll"
 
 nupkg="$package_out/DotKtX.Experimental.LspSupport.$package_version.nupkg"
 entries="$(unzip -Z1 "$nupkg")"
-for entry in LICENSE.txt NOTICE.txt build/dotkt-version.txt \
+for entry in LICENSE.txt NOTICE.txt \
   build/DotKtX.Experimental.LspSupport.targets \
   tools/net8.0/any/DotKtX.Experimental.LspSupport.dll \
   tools/net8.0/any/DotKtX.Experimental.LspSupport.deps.json \
@@ -45,7 +45,9 @@ fi
 unzip -p "$nupkg" DotKtX.Experimental.LspSupport.nuspec >"$verification_dir/package.nuspec"
 node -e '
   const xml = require("fs").readFileSync(process.argv[1], "utf8")
-  if (!/<id>DotKtX\.Experimental\.LspSupport<\/id>/.test(xml) || /<dependency\s/.test(xml)) process.exit(1)
+  const dependencies = xml.match(/<dependency\s[^>]*>/g) ?? []
+  if (!/<id>DotKtX\.Experimental\.LspSupport<\/id>/.test(xml) || dependencies.length !== 1 ||
+      !/ id="DotKt\.Toolchain" version="0\.9\.44"/.test(dependencies[0])) process.exit(1)
 ' "$verification_dir/package.nuspec"
 
 # Restore the freshly packed local version into this repository's test package cache.
