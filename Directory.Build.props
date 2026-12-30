@@ -1,8 +1,7 @@
 <Project>
   <PropertyGroup>
-    <!-- LspSupport has its own release sequence, independent of the compiler below. -->
-    <VersionPrefix>0.9.27</VersionPrefix>
-    <DotKtVersion>0.9.44</DotKtVersion>
+    <!-- LspSupport has its own release sequence, independent of DotKt. global.json selects the SDK for the fixtures. -->
+    <VersionPrefix>0.9.28</VersionPrefix>
     <TargetFramework>net8.0</TargetFramework>
     <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>

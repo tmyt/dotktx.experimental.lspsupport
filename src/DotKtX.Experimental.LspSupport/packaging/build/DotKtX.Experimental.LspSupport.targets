@@ -1,7 +1,6 @@
 <Project>
   <PropertyGroup>
     <_DotKtxExperimentalLspTargets>$(MSBuildThisFileFullPath)</_DotKtxExperimentalLspTargets>
-    <_DotKtxExperimentalLspVersionFile>$(MSBuildThisFileDirectory)dotkt-version.txt</_DotKtxExperimentalLspVersionFile>
     <_DotKtxExperimentalLspTool>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '../tools/net8.0/any/DotKtX.Experimental.LspSupport.dll'))</_DotKtxExperimentalLspTool>
     <_DotKtxExperimentalLspOutput>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(DotKtxExperimentalLspRoot)'))</_DotKtxExperimentalLspOutput>
     <_DotKtxExperimentalLspRelativeRoot>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '$(_DotKtxExperimentalLspOutput)'))</_DotKtxExperimentalLspRelativeRoot>
@@ -26,11 +25,6 @@
   <Target Name="DotKtxWriteExperimentalLspInputs"
           DependsOnTargets="DotKtxExcludeExperimentalLspSources;DotKtResolveFrontendClasspath"
           Condition="'$(DotKtxExperimentalLspSupportEnabled)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true'">
-    <ReadLinesFromFile File="$(_DotKtxExperimentalLspVersionFile)">
-      <Output TaskParameter="Lines" PropertyName="_DotKtxLspToolchainVersion" />
-    </ReadLinesFromFile>
-    <Error Condition="'$(DotKtVersion)' != '$(_DotKtxLspToolchainVersion)'"
-           Text="DotKtX.Experimental.LspSupport requires DotKt $(_DotKtxLspToolchainVersion). This project uses $(DotKtVersion)." />
     <PropertyGroup>
       <_DotKtxExperimentalLspKlibs>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'dotkt-lsp-klibs.rsp'))</_DotKtxExperimentalLspKlibs>
       <_DotKtxExperimentalLspSources>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'dotkt-lsp-sources.rsp'))</_DotKtxExperimentalLspSources>
@@ -63,7 +57,7 @@
   <Target Name="DotKtxGenerateExperimentalLspWorkspace"
           BeforeTargets="KotlinCompile"
           DependsOnTargets="DotKtxWriteExperimentalLspInputs"
-          Inputs="$(_DotKtxExperimentalLspTool);$(_DotKtxExperimentalLspTargets);$(_DotKtxExperimentalLspVersionFile);$(MSBuildProjectFullPath);$(ProjectAssetsFile);$(_DotKtxExperimentalLspKlibs);$(_DotKtxExperimentalLspSources);$(_DotKtxExperimentalLspPlugins)"
+          Inputs="$(_DotKtxExperimentalLspTool);$(_DotKtxExperimentalLspTargets);$(MSBuildProjectFullPath);$(ProjectAssetsFile);$(_DotKtxExperimentalLspKlibs);$(_DotKtxExperimentalLspSources);$(_DotKtxExperimentalLspPlugins)"
           Outputs="$(_DotKtxExperimentalLspStamp)"
           Condition="'$(DotKtxExperimentalLspSupportEnabled)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true'">
     <Message Importance="high" Text="DotKtX.Experimental.LspSupport: generating analysis workspace for @(DotKtResolvedFrontendClasspath->Count()) KLIB(s)" />

@@ -8,14 +8,18 @@
     <readme>README.md</readme>
     <projectUrl>https://github.com/tmyt/dotktx.experimental.lspsupport</projectUrl>
     <repository type="$repositoryType$" url="$repositoryUrl$" commit="$repositoryCommit$" />
-    <description>Experimental JetBrains Kotlin LSP workspace generation for DotKt projects. Registers the CLR reference KLIBs and the DotKt standard library directly with Kotlin LSP 271.2085.0 and later. Targets DotKt $dotKtVersion$.</description>
+    <description>Experimental JetBrains Kotlin LSP workspace generation for DotKt projects. Registers the CLR reference KLIBs and the DotKt standard library directly with Kotlin LSP 271.2085.0 and later.</description>
     <tags>dotkt kotlin clr lsp vscode experimental</tags>
+    <!-- The first Toolchain release that publishes DotKtResolveFrontendClasspath as an integration contract.
+         An older DotKt SDK gets the package downgrade warning NU1605 on restore and cannot build the workspace. -->
+    <dependencies>
+      <dependency id="DotKt.Toolchain" version="[0.9.44,)" />
+    </dependencies>
   </metadata>
   <files>
     <file src="../../../README.md" target="README.md" />
     <file src="../../../LICENSE.txt" target="LICENSE.txt" />
     <file src="../../../NOTICE.txt" target="NOTICE.txt" />
-    <file src="$versionFile$" target="build/dotkt-version.txt" />
     <file src="build/**" target="build" />
     <file src="$toolOutput$DotKtX.Experimental.LspSupport.dll" target="tools/net8.0/any" />
     <file src="$toolOutput$DotKtX.Experimental.LspSupport.deps.json" target="tools/net8.0/any" />

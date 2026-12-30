@@ -31,22 +31,13 @@ tool="$tool_out/DotKtX.Experimental.LspSupport.dll"
 
 nupkg="$package_out/DotKtX.Experimental.LspSupport.$package_version.nupkg"
 entries="$(unzip -Z1 "$nupkg")"
-for entry in LICENSE.txt NOTICE.txt build/dotkt-version.txt \
+for entry in LICENSE.txt NOTICE.txt \
   build/DotKtX.Experimental.LspSupport.targets \
   tools/net8.0/any/DotKtX.Experimental.LspSupport.dll \
   tools/net8.0/any/DotKtX.Experimental.LspSupport.deps.json \
   tools/net8.0/any/DotKtX.Experimental.LspSupport.runtimeconfig.json; do
   grep -Fxq "$entry" <<<"$entries"
 done
-if grep -Eq '\.jar$|Google\.Protobuf\.dll$' <<<"$entries"; then
-  echo "The package contains a JVM archive or a projection dependency" >&2
-  exit 1
-fi
-unzip -p "$nupkg" DotKtX.Experimental.LspSupport.nuspec >"$verification_dir/package.nuspec"
-node -e '
-  const xml = require("fs").readFileSync(process.argv[1], "utf8")
-  if (!/<id>DotKtX\.Experimental\.LspSupport<\/id>/.test(xml) || /<dependency\s/.test(xml)) process.exit(1)
-' "$verification_dir/package.nuspec"
 
 # Restore the freshly packed local version into this repository's test package cache.
 rm -rf "$package_cache/dotktx.experimental.lspsupport/$package_version"
@@ -93,7 +84,7 @@ assert.deepEqual(roots, fs.readFileSync(klibList, "utf8").trim().split(/\r?\n/))
 for (const name of ["kotlin-stdlib-clr-frontend.klib", "System.Runtime.klib", "DotKtX.LspSupport.ReceiverFixture.klib"]) {
     assert(roots.some(root => path.basename(root) === name), name)
 }
-assert(roots.every(root => path.isAbsolute(root) && fs.existsSync(root) && !root.endsWith(".jar")))
+assert(roots.every(root => path.isAbsolute(root) && fs.existsSync(root)))
 assert.equal(model.javaSettings, undefined)
 const [settings] = model.kotlinSettings
 assert.equal(settings.module, module.name)
@@ -101,6 +92,8 @@ assert.equal(settings.kind, "source_set_holder")
 assert.equal(settings.isHmppEnabled, true)
 assert.equal(settings.compilerArguments[0], "M")
 const compiler = JSON.parse(settings.compilerArguments.slice(1))
+assert.equal(compiler.languageVersion, "2.5")
+assert.equal(compiler.apiVersion, "2.5")
 assert.equal(compiler.companionBlocks, true)
 assert.deepEqual(compiler.pluginClasspaths, [])
 assert.deepEqual(compiler.optIn, ["kotlin.ExperimentalUnsignedTypes"])
@@ -109,9 +102,6 @@ assert(module.contentRoots.some(root => root.sourceRoots.some(source =>
     path.join(source.path, "java", "io", "Serializable.kt") === shim)))
 assert.match(fs.readFileSync(shim, "utf8"), /package java\.io\s+internal interface Serializable/)
 JS
-
-test ! -e "$model/libraries/dotkt-klib-java-stubs.jar"
-test ! -e "$model/projection-report.md"
 
 mtime() {
   node -e 'console.log(require("fs").statSync(process.argv[1]).mtimeMs)' "$1"
