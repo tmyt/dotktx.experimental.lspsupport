@@ -19,7 +19,7 @@ Add the package from NuGet.org as a private build dependency.
 <ItemGroup>
   <PackageReference
     Include="DotKtX.Experimental.LspSupport"
-    Version="[0.9.27]"
+    Version="[0.9.28]"
     PrivateAssets="all"
     IncludeAssets="build" />
 </ItemGroup>
